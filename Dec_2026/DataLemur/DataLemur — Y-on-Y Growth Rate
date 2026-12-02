@@ -1,0 +1,9 @@
+WITH cte1 AS (
+  SELECT transaction_id, product_id, spend as curr_year_spend, transaction_date,
+  LAG(spend) OVER(PARTITION BY product_id ORDER BY EXTRACT(YEAR FROM transaction_date) ASC) as prev_year_spend
+  FROM user_transactions
+  )
+SELECT EXTRACT(YEAR FROM transaction_date) AS year, product_id, curr_year_spend, prev_year_spend,
+ROUND((((curr_year_spend/prev_year_spend)-1)*100 ),2) as yoy_rate
+FROM cte1
+ORDER BY product_id,year ASC
