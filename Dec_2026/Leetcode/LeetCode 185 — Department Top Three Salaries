@@ -1,0 +1,12 @@
+# Write your MySQL query statement below
+With cte1 AS (
+SELECT id, name, salary, departmentId,
+DENSE_RANK() OVER(PARTITION BY departmentId ORDER BY salary DESC) as drnk
+FROM Employee
+)
+SELECT d.name as Department, c.name as Employee, c.salary as Salary
+FROM cte1 c
+Left join Department d
+ON c.departmentId = d.id
+WHERE drnk in (1,2,3)
+ORDER BY c.id 
